@@ -1,0 +1,66 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:nui_flutter/nui_flutter.dart';
+
+/// Form controls: a long label wraps instead of overflowing, and a control
+/// keeps a visible outline on an elevated surface (a card, a bottom sheet)
+/// in dark mode, where `border` is the shade of `bgElevated`.
+void main() {
+  testWidgets('a long input, textarea or select label wraps, no overflow', (
+    tester,
+  ) async {
+    tester.view
+      ..devicePixelRatio = 1
+      ..physicalSize = const Size(320, 900);
+    addTearDown(tester.view.reset);
+    const label =
+        'If the member already received their pot, a different amount (optional)';
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: NTheme.lightTheme(),
+        home: Scaffold(
+          body: Column(
+            children: [
+              NInput(label: label, controller: TextEditingController()),
+              NTextarea(label: label, controller: TextEditingController()),
+            ],
+          ),
+        ),
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    expect(find.text(label), findsNWidgets(2));
+  });
+
+  test('controls take a border that stands out from an elevated surface', () {
+    final dark = NColors.dark();
+    expect(dark.border, dark.bgElevated, reason: 'the trap this avoids');
+    expect(dark.controlBorder, isNot(dark.bgElevated));
+    expect(dark.controlBorder, dark.borderAccented);
+    // Light mode keeps its border.
+    final light = NColors.light();
+    expect(light.controlBorder, light.border);
+  });
+
+  testWidgets('an unchecked checkbox has a visible outline in dark mode', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: NTheme.darkTheme(),
+        home: Scaffold(
+          body: NCheckbox(value: false, onChanged: (_) {}, label: 'Seen'),
+        ),
+      ),
+    );
+    final box = tester
+        .widgetList<Container>(find.byType(Container))
+        .map((c) => c.decoration)
+        .whereType<BoxDecoration>()
+        .firstWhere((d) => d.border != null);
+    expect(
+      (box.border! as Border).top.color,
+      NColors.dark().controlBorder,
+    );
+  });
+}

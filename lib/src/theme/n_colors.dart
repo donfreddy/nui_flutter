@@ -107,6 +107,13 @@ class NColors extends ThemeExtension<NColors> {
   /// Inverted border color.
   final Color borderInverted;
 
+  /// The border of a form control at rest (input, textarea, select,
+  /// unchecked checkbox and radio, toggle off). In dark mode [border] is the
+  /// shade of [bgElevated], so a control on a card or a bottom sheet would
+  /// lose its outline: it takes [borderAccented] there. Light mode keeps
+  /// [border].
+  Color get controlBorder =>
+      brightness == Brightness.dark ? borderAccented : border;
   /// Returns the resolved mid-shade color for a [role].
   Color role(NColorRole role) => switch (role) {
         NColorRole.primary => primary,

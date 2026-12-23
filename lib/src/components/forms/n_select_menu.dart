@@ -452,7 +452,7 @@ class _NSelectMenuState<T> extends State<NSelectMenu<T>>
       return context.nui.colors.role(widget.color);
     }
     if (!_showBorder()) return Colors.transparent;
-    return context.nui.colors.border;
+    return context.nui.colors.controlBorder;
   }
 
   String _getDisplayText() {
@@ -529,11 +529,14 @@ class _NSelectMenuState<T> extends State<NSelectMenu<T>>
         if (widget.label != null) ...[
           Row(
             children: [
-              Text(widget.label!,
-                  style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-                      color: context.nui.colors.text)),
+              // A long label wraps instead of overflowing the row.
+              Flexible(
+                child: Text(widget.label!,
+                    style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                        color: context.nui.colors.text)),
+              ),
               if (widget.required)
                 Text(' *',
                     style: TextStyle(

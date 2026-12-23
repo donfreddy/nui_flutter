@@ -104,8 +104,9 @@ class NCheckbox extends StatelessWidget {
                   color: value == true ? activeColor : Colors.transparent,
                   borderRadius: BorderRadius.circular(4),
                   border: Border.all(
-                    color:
-                        value == true ? activeColor : context.nui.colors.border,
+                    color: value == true
+                        ? activeColor
+                        : context.nui.colors.controlBorder,
                     width: 1.5,
                   ),
                 ),

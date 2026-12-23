@@ -182,7 +182,7 @@ class _NToggleState extends State<NToggle> with TickerProviderStateMixin {
     } else if (widget.value) {
       backgroundColor = activeColor;
     } else {
-      backgroundColor = context.nui.colors.border;
+      backgroundColor = context.nui.colors.controlBorder;
     }
 
     return Semantics(

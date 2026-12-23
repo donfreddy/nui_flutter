@@ -473,7 +473,7 @@ class _NInputState extends State<NInput> with SingleTickerProviderStateMixin {
     }
     if (widget.variant == NInputVariant.outline ||
         widget.variant == NInputVariant.subtle) {
-      return context.nui.colors.border;
+      return context.nui.colors.controlBorder;
     }
     return Colors.transparent;
   }
@@ -560,11 +560,14 @@ class _NInputState extends State<NInput> with SingleTickerProviderStateMixin {
         if (widget.label != null) ...[
           Row(
             children: [
-              Text(
-                widget.label!,
-                style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                    fontWeight: FontWeight.w500,
-                    color: context.nui.colors.textMuted),
+              // A long label wraps instead of overflowing the row.
+              Flexible(
+                child: Text(
+                  widget.label!,
+                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                      fontWeight: FontWeight.w500,
+                      color: context.nui.colors.textMuted),
+                ),
               ),
               if (widget.required)
                 Text(' *',
