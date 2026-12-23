@@ -127,7 +127,7 @@ class NRadioGroup<T extends Object> extends StatelessWidget {
               dotSize: dotSize,
               fontSize: fontSize,
               activeColor: activeColor,
-              borderColor: context.nui.colors.border,
+              borderColor: context.nui.colors.controlBorder,
             );
           }).toList(),
         ),

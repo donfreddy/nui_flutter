@@ -229,7 +229,7 @@ class _NTextareaState extends State<NTextarea> {
     if (_isFocused || widget.highlight) {
       return context.nui.colors.role(widget.color);
     }
-    return context.nui.colors.border;
+    return context.nui.colors.controlBorder;
   }
 
   @override
@@ -250,12 +250,15 @@ class _NTextareaState extends State<NTextarea> {
         if (widget.label != null) ...[
           Row(
             children: [
-              Text(
-                widget.label!,
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w500,
-                  color: context.nui.colors.text,
+              // A long label wraps instead of overflowing the row.
+              Flexible(
+                child: Text(
+                  widget.label!,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                    color: context.nui.colors.text,
+                  ),
                 ),
               ),
               if (widget.required)

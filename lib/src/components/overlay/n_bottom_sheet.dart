@@ -90,6 +90,12 @@ class NBottomSheet extends StatelessWidget {
   }) {
     return showModalBottomSheet<T>(
       context: context,
+      // Without this, `Navigator.of(context)` resolves to the nearest
+      // Navigator: the branch Navigator of a `StatefulShellRoute` tab, if
+      // `context` is inside one. The sheet then renders confined to that
+      // branch's Scaffold body, stopping above (not covering) a sibling
+      // `bottomNavigationBar` instead of hiding it like a real modal should.
+      useRootNavigator: true,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (_) => NBottomSheet(
