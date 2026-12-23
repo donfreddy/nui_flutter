@@ -35,7 +35,7 @@ class NScrollFade extends StatefulWidget {
   /// Scroll threshold (px) before fades appear/disappear (default 10).
   final double threshold;
 
-  /// Background color for the gradient. Defaults to [scaffoldBackgroundColor].
+  /// Background color for the gradient. Defaults to the theme's `bg` color.
   final Color? color;
 
   const NScrollFade({
@@ -54,6 +54,9 @@ class NScrollFade extends StatefulWidget {
 }
 
 class _NScrollFadeState extends State<NScrollFade> {
+  /// How far each fade reaches past its edge, clipped away.
+  static const double _overshoot = 1;
+
   bool _showTopFade = false;
   bool _showBottomFade = true;
 
@@ -105,23 +108,33 @@ class _NScrollFadeState extends State<NScrollFade> {
         widget.child,
 
         // ── Top fade ────────────────────────────────────────────────────────
+        // An `AnimatedContainer` lerps the gradient's own alpha in place,
+        // without the extra layer an `AnimatedOpacity` would add.
+        //
+        // Each fade overshoots its edge by [_overshoot]: the edge often
+        // lands on a fractional physical pixel, where the gradient's
+        // anti-aliased border only half covers the last row while the
+        // content under it is fully drawn, leaving a hairline. The Stack's
+        // hard-edge clip cuts the overshoot on the same pixel as the content.
         if (widget.fadeTop)
           Positioned(
-            top: 0,
+            top: -_overshoot,
             left: 0,
             right: 0,
             child: IgnorePointer(
-              child: AnimatedOpacity(
+              child: AnimatedContainer(
                 duration: const Duration(milliseconds: 150),
-                opacity: _showTopFade ? 1.0 : 0.0,
-                child: Container(
-                  height: widget.fadeHeight,
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [bgColor, bgColor.withValues(alpha: 0)],
-                    ),
+                height: widget.fadeHeight + _overshoot,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: _showTopFade
+                        ? [bgColor, bgColor.withValues(alpha: 0)]
+                        : [
+                            bgColor.withValues(alpha: 0),
+                            bgColor.withValues(alpha: 0),
+                          ],
                   ),
                 ),
               ),
@@ -131,21 +144,23 @@ class _NScrollFadeState extends State<NScrollFade> {
         // ── Bottom fade ─────────────────────────────────────────────────────
         if (widget.fadeBottom)
           Positioned(
-            bottom: 0,
+            bottom: -_overshoot,
             left: 0,
             right: 0,
             child: IgnorePointer(
-              child: AnimatedOpacity(
+              child: AnimatedContainer(
                 duration: const Duration(milliseconds: 150),
-                opacity: _showBottomFade ? 1.0 : 0.0,
-                child: Container(
-                  height: widget.fadeHeight,
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.bottomCenter,
-                      end: Alignment.topCenter,
-                      colors: [bgColor, bgColor.withValues(alpha: 0)],
-                    ),
+                height: widget.fadeHeight + _overshoot,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.bottomCenter,
+                    end: Alignment.topCenter,
+                    colors: _showBottomFade
+                        ? [bgColor, bgColor.withValues(alpha: 0)]
+                        : [
+                            bgColor.withValues(alpha: 0),
+                            bgColor.withValues(alpha: 0),
+                          ],
                   ),
                 ),
               ),
