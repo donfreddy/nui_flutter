@@ -283,10 +283,43 @@ class NAvatar extends StatelessWidget {
     return NVariantResolver.resolve(role!, NVariant.soft, context.nui.colors);
   }
 
-  String _getInitials(String name) {
-    final parts = name.trim().split(' ');
-    if (parts.length >= 2) return '${parts[0][0]}${parts[1][0]}'.toUpperCase();
-    return name.substring(0, name.length >= 2 ? 2 : 1).toUpperCase();
+  String _getInitials(String name) => initialsOf(name);
+
+  static final _letter = RegExp(r'[\p{L}\p{N}]', unicode: true);
+  // The analyzer does not know this Unicode property; the Dart runtime does.
+  static final _pictograph =
+      // ignore: valid_regexps
+      RegExp(r'\p{Extended_Pictographic}', unicode: true);
+
+  /// The initials drawn for [name]: the first letter of its first and last
+  /// words ("Jean Paul Mbarga" → "JM"), the first two letters of a single
+  /// word ("Awa" → "AW"). Only letters and digits count: an emoji in a name
+  /// is never cut in half, which would draw a broken sign. A name made of
+  /// emoji alone shows its first one; nothing usable gives "?".
+  static String initialsOf(String name) {
+    final words =
+        name.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
+    final lettered = [
+      for (final w in words)
+        if (String.fromCharCodes(
+          w.runes.where((r) => _letter.hasMatch(String.fromCharCode(r))),
+        )
+            case final letters when letters.isNotEmpty)
+          letters,
+    ];
+    if (lettered.isEmpty) {
+      for (final w in words) {
+        final first = w.characters.first;
+        if (_pictograph.hasMatch(first)) return first;
+      }
+      return '?';
+    }
+    String firstOf(String letters) => String.fromCharCode(letters.runes.first);
+    if (lettered.length == 1) {
+      final runes = lettered.single.runes.take(2);
+      return String.fromCharCodes(runes).toUpperCase();
+    }
+    return '${firstOf(lettered.first)}${firstOf(lettered.last)}'.toUpperCase();
   }
 
   double _getSize() {
