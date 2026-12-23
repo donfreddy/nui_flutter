@@ -136,7 +136,9 @@ class NBottomSheet extends StatelessWidget {
       padding: EdgeInsets.only(bottom: bottomPad),
       child: Material(
         color: context.nui.colors.bgElevated,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(context.nui.radius.xl),
+        ),
         clipBehavior: Clip.antiAlias,
         child: Column(
           mainAxisSize: MainAxisSize.min,

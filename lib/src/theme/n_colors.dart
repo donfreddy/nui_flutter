@@ -1,4 +1,5 @@
 import 'package:nui_flutter/nui_flutter.dart';
+import 'package:flutter/foundation.dart' show mapEquals;
 import 'package:flutter/material.dart';
 
 /// Resolved semantic colors for one brightness and neutral palette.
@@ -33,6 +34,8 @@ class NColors extends ThemeExtension<NColors> {
     required this.borderMuted,
     required this.borderAccented,
     required this.borderInverted,
+    this.onRoles = const {},
+    this.strongRoles = const {},
   });
 
   /// Light or dark mode.
@@ -107,6 +110,17 @@ class NColors extends ThemeExtension<NColors> {
   /// Inverted border color.
   final Color borderInverted;
 
+  /// Text and icons set on a solid fill of a role, where the brand picks its
+  /// own. A role left out gets black or white, whichever reads better.
+  final Map<NColorRole, Color> onRoles;
+
+  /// A role used as text (links, outline, soft and ghost variants), where its
+  /// fill shade is too light to read. A role left out keeps the default shade.
+  final Map<NColorRole, Color> strongRoles;
+
+  /// [primary] used as text: the [strongRoles] shade, or [primary] itself.
+  Color get primaryStrong => strongRoles[NColorRole.primary] ?? primary;
+
   /// The border of a form control at rest (input, textarea, select,
   /// unchecked checkbox and radio, toggle off). In dark mode [border] is the
   /// shade of [bgElevated], so a control on a card or a bottom sheet would
@@ -114,6 +128,7 @@ class NColors extends ThemeExtension<NColors> {
   /// [border].
   Color get controlBorder =>
       brightness == Brightness.dark ? borderAccented : border;
+
   /// Returns the resolved mid-shade color for a [role].
   Color role(NColorRole role) => switch (role) {
         NColorRole.primary => primary,
@@ -242,6 +257,8 @@ class NColors extends ThemeExtension<NColors> {
     Color? borderMuted,
     Color? borderAccented,
     Color? borderInverted,
+    Map<NColorRole, Color>? onRoles,
+    Map<NColorRole, Color>? strongRoles,
   }) {
     return NColors(
       brightness: brightness ?? this.brightness,
@@ -268,6 +285,8 @@ class NColors extends ThemeExtension<NColors> {
       borderMuted: borderMuted ?? this.borderMuted,
       borderAccented: borderAccented ?? this.borderAccented,
       borderInverted: borderInverted ?? this.borderInverted,
+      onRoles: onRoles ?? this.onRoles,
+      strongRoles: strongRoles ?? this.strongRoles,
     );
   }
 
@@ -306,6 +325,8 @@ class NColors extends ThemeExtension<NColors> {
       borderMuted: c(borderMuted, other.borderMuted),
       borderAccented: c(borderAccented, other.borderAccented),
       borderInverted: c(borderInverted, other.borderInverted),
+      onRoles: _lerpRoles(onRoles, other.onRoles, t),
+      strongRoles: _lerpRoles(strongRoles, other.strongRoles, t),
     );
   }
 
@@ -336,7 +357,9 @@ class NColors extends ThemeExtension<NColors> {
           other.border == border &&
           other.borderMuted == borderMuted &&
           other.borderAccented == borderAccented &&
-          other.borderInverted == borderInverted;
+          other.borderInverted == borderInverted &&
+          mapEquals(other.onRoles, onRoles) &&
+          mapEquals(other.strongRoles, strongRoles);
 
   @override
   int get hashCode => Object.hash(
@@ -366,7 +389,23 @@ class NColors extends ThemeExtension<NColors> {
           borderInverted,
         ]),
         Object.hashAll(roleScales.entries.map((e) => Object.hash(e.key, e.value))),
+        Object.hashAllUnordered(
+            onRoles.entries.map((e) => Object.hash(e.key, e.value))),
+        Object.hashAllUnordered(
+            strongRoles.entries.map((e) => Object.hash(e.key, e.value))),
       );
+
+  static Map<NColorRole, Color> _lerpRoles(
+    Map<NColorRole, Color> a,
+    Map<NColorRole, Color> b,
+    double t,
+  ) {
+    final from = t < 0.5 ? a : b;
+    return {
+      for (final role in from.keys)
+        role: Color.lerp(a[role] ?? from[role], b[role] ?? from[role], t)!,
+    };
+  }
 
   static bool _mapEquals(Map<NColorRole, NColorScale> a, Map<NColorRole, NColorScale> b) {
     if (a.length != b.length) return false;

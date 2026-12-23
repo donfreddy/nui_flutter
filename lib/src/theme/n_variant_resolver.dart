@@ -39,6 +39,9 @@ Color _nOnColor(Color background) {
 /// [NColorScale] so that the resulting shades mirror Tailwind's hand-tuned
 /// palettes (e.g. soft → scale.s100 bg + scale.s700 text). For the neutral
 /// role the resolution uses the surface-hierarchy tokens directly.
+///
+/// Solid fills follow the role's colour in [NColors], and the text of a role
+/// follows [NColors.onRoles] and [NColors.strongRoles] where a brand sets them.
 abstract final class NVariantResolver {
   /// Resolves the paint for [role] and [variant] under [colors].
   static NResolvedColors resolve(
@@ -49,6 +52,7 @@ abstract final class NVariantResolver {
     final isNeutral = role == NColorRole.neutral;
     final scale = colors.scaleFor(role);
     final isDark = colors.brightness == Brightness.dark;
+    final strong = colors.strongRoles[role];
 
     switch (variant) {
       case NVariant.outline:
@@ -58,7 +62,7 @@ abstract final class NVariantResolver {
                 border: colors.borderAccented,
               )
             : NResolvedColors(
-                foreground: isDark ? scale.textDark : scale.s500,
+                foreground: strong ?? (isDark ? scale.textDark : colors.role(role)),
                 border: isDark ? scale.borderDark : scale.borderLight,
               );
       case NVariant.soft:
@@ -68,7 +72,8 @@ abstract final class NVariantResolver {
                 background: colors.bgElevated,
               )
             : NResolvedColors(
-                foreground: isDark ? scale.textDark : scale.textLight,
+                foreground:
+                    strong ?? (isDark ? scale.textDark : scale.textLight),
                 background: isDark ? scale.softBgDark : scale.softBgLight,
               );
       case NVariant.subtle:
@@ -79,7 +84,8 @@ abstract final class NVariantResolver {
                 border: colors.borderAccented,
               )
             : NResolvedColors(
-                foreground: isDark ? scale.textDark : scale.textLight,
+                foreground:
+                    strong ?? (isDark ? scale.textDark : scale.textLight),
                 background:
                     isDark ? scale.softBgDark : scale.softBgLight,
                 border: isDark ? scale.borderDark : scale.borderLight,
@@ -88,13 +94,15 @@ abstract final class NVariantResolver {
         return NResolvedColors(
           foreground: isNeutral
               ? colors.text
-              : (isDark ? scale.textDark : scale.s500),
+              : (strong ??
+                  (isDark ? scale.textDark : colors.role(role))),
         );
       case NVariant.link:
         return NResolvedColors(
           foreground: isNeutral
               ? colors.textMuted
-              : (isDark ? scale.textDark : scale.s500),
+              : (strong ??
+                  (isDark ? scale.textDark : colors.role(role))),
         );
       case NVariant.solid:
         return isNeutral
@@ -103,10 +111,9 @@ abstract final class NVariantResolver {
                 background: colors.bgInverted,
               )
             : NResolvedColors(
-                foreground: _nOnColor(
-                    isDark ? scale.solidDark : scale.solidLight),
-                background:
-                    isDark ? scale.solidDark : scale.solidLight,
+                foreground:
+                    colors.onRoles[role] ?? _nOnColor(colors.role(role)),
+                background: colors.role(role),
               );
     }
   }

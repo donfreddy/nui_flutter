@@ -243,7 +243,7 @@ class _MenuPanel extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: context.nui.colors.bgElevated,
-        borderRadius: BorderRadius.circular(8.0),
+        borderRadius: context.nui.radius.radiusMd,
         border: Border.all(color: context.nui.colors.border),
         boxShadow: [
           BoxShadow(
@@ -261,7 +261,7 @@ class _MenuPanel extends StatelessWidget {
         ],
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(8.0),
+        borderRadius: context.nui.radius.radiusMd,
         child: IntrinsicWidth(
           child: SingleChildScrollView(
             padding: const EdgeInsets.symmetric(vertical: 4),

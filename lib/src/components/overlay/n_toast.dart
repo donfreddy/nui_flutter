@@ -353,7 +353,7 @@ class NToast extends StatelessWidget {
     // `text-highlighted`.
     final iconColor = color == NColorRole.neutral
         ? colors.textHighlighted
-        : (isDark ? colors.scaleFor(color).textDark : colors.scaleFor(color).s500);
+        : (isDark ? colors.scaleFor(color).textDark : colors.role(color));
     return _NToastStyles(
       background: colors.bg,
       border: colors.border,
