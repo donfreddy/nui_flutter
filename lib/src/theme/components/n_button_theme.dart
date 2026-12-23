@@ -25,20 +25,32 @@ class NButtonTheme extends ThemeExtension<NButtonTheme> {
   /// Defaults to 8.0 dp.
   final double radius;
 
+  /// Whether buttons that do not set [NButton.roundedFull] are pills.
+  ///
+  /// Defaults to `true`; a brand with square-cornered buttons sets `false` to
+  /// get [radius] everywhere.
+  final bool roundedFull;
+
   /// Creates an [NButtonTheme].
   ///
   /// [radius] defaults to 8.0 dp.
   const NButtonTheme({
     this.loadingIcon,
     this.radius = 8.0,
+    this.roundedFull = true,
   });
 
   /// Returns a copy of this theme with the given fields replaced.
   @override
-  NButtonTheme copyWith({IconData? loadingIcon, double? radius}) {
+  NButtonTheme copyWith({
+    IconData? loadingIcon,
+    double? radius,
+    bool? roundedFull,
+  }) {
     return NButtonTheme(
       loadingIcon: loadingIcon ?? this.loadingIcon,
       radius: radius ?? this.radius,
+      roundedFull: roundedFull ?? this.roundedFull,
     );
   }
 
@@ -49,6 +61,7 @@ class NButtonTheme extends ThemeExtension<NButtonTheme> {
     return NButtonTheme(
       loadingIcon: loadingIcon ?? other.loadingIcon,
       radius: radius + (other.radius - radius) * t,
+      roundedFull: t < 0.5 ? roundedFull : other.roundedFull,
     );
   }
 }

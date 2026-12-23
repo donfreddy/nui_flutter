@@ -119,4 +119,31 @@ void main() {
       expect(() => NIcons.byName('nope'), throwsArgumentError);
     });
   });
+
+  testWidgets('a brand turns the pill shape of buttons off', (tester) async {
+    Future<BorderRadiusGeometry?> shape(NButtonTheme theme,
+        {bool? pill}) async {
+      await tester.pumpWidget(NApp(
+        extensions: [theme],
+        home: NButton(label: 'Join', onPressed: () {}, roundedFull: pill),
+      ));
+      await tester.pump(const Duration(seconds: 1));
+      return [
+        for (final w in tester.widgetList(find.descendant(
+            of: find.byType(NButton),
+            matching: find.byWidgetPredicate(
+                (w) => w is Container || w is AnimatedContainer))))
+          if ((w is Container
+                  ? w.decoration
+                  : (w as AnimatedContainer).decoration)
+              case BoxDecoration(:final borderRadius?))
+            borderRadius,
+      ].firstOrNull;
+    }
+
+    const square = NButtonTheme(radius: 18, roundedFull: false);
+    expect(await shape(const NButtonTheme()), BorderRadius.circular(999));
+    expect(await shape(square), BorderRadius.circular(18));
+    expect(await shape(square, pill: true), BorderRadius.circular(999));
+  });
 }
