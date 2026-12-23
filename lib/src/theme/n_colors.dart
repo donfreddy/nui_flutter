@@ -36,7 +36,8 @@ class NColors extends ThemeExtension<NColors> {
     required this.borderInverted,
     this.onRoles = const {},
     this.strongRoles = const {},
-  });
+    Color? controlBorder,
+  }) : _controlBorder = controlBorder;
 
   /// Light or dark mode.
   final Brightness brightness;
@@ -125,9 +126,12 @@ class NColors extends ThemeExtension<NColors> {
   /// unchecked checkbox and radio, toggle off). In dark mode [border] is the
   /// shade of [bgElevated], so a control on a card or a bottom sheet would
   /// lose its outline: it takes [borderAccented] there. Light mode keeps
-  /// [border].
+  /// [border]. A brand can name its own.
   Color get controlBorder =>
-      brightness == Brightness.dark ? borderAccented : border;
+      _controlBorder ??
+      (brightness == Brightness.dark ? borderAccented : border);
+
+  final Color? _controlBorder;
 
   /// Returns the resolved mid-shade color for a [role].
   Color role(NColorRole role) => switch (role) {
@@ -259,6 +263,7 @@ class NColors extends ThemeExtension<NColors> {
     Color? borderInverted,
     Map<NColorRole, Color>? onRoles,
     Map<NColorRole, Color>? strongRoles,
+    Color? controlBorder,
   }) {
     return NColors(
       brightness: brightness ?? this.brightness,
@@ -287,6 +292,7 @@ class NColors extends ThemeExtension<NColors> {
       borderInverted: borderInverted ?? this.borderInverted,
       onRoles: onRoles ?? this.onRoles,
       strongRoles: strongRoles ?? this.strongRoles,
+      controlBorder: controlBorder ?? _controlBorder,
     );
   }
 
@@ -327,6 +333,9 @@ class NColors extends ThemeExtension<NColors> {
       borderInverted: c(borderInverted, other.borderInverted),
       onRoles: _lerpRoles(onRoles, other.onRoles, t),
       strongRoles: _lerpRoles(strongRoles, other.strongRoles, t),
+      controlBorder: _controlBorder == null && other._controlBorder == null
+          ? null
+          : c(controlBorder, other.controlBorder),
     );
   }
 
@@ -359,7 +368,8 @@ class NColors extends ThemeExtension<NColors> {
           other.borderAccented == borderAccented &&
           other.borderInverted == borderInverted &&
           mapEquals(other.onRoles, onRoles) &&
-          mapEquals(other.strongRoles, strongRoles);
+          mapEquals(other.strongRoles, strongRoles) &&
+          other._controlBorder == _controlBorder;
 
   @override
   int get hashCode => Object.hash(
@@ -393,6 +403,7 @@ class NColors extends ThemeExtension<NColors> {
             onRoles.entries.map((e) => Object.hash(e.key, e.value))),
         Object.hashAllUnordered(
             strongRoles.entries.map((e) => Object.hash(e.key, e.value))),
+        _controlBorder,
       );
 
   static Map<NColorRole, Color> _lerpRoles(

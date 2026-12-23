@@ -42,6 +42,19 @@ void main() {
     expect(light.controlBorder, light.border);
   });
 
+  test('a brand names the border of its controls', () {
+    final light = NColors.light();
+    final brand = light.copyWith(controlBorder: light.borderAccented);
+    expect(brand.controlBorder, light.borderAccented);
+    expect(brand.border, light.border);
+    expect(brand, isNot(light));
+    expect(brand.copyWith(bg: light.bg), brand);
+    expect(light.lerp(brand, 1).controlBorder, light.borderAccented);
+    // Left out, it still follows the border.
+    const red = Color(0xFFFF0000);
+    expect(light.copyWith(border: red).controlBorder, red);
+  });
+
   testWidgets('an unchecked checkbox has a visible outline in dark mode', (
     tester,
   ) async {

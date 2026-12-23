@@ -4,6 +4,7 @@
 
 - **`NIcons`**: every Lucide icon is now a constant (`tool/gen_lucide_icons.dart` writes them), and `byName` returns those constants, so apps build with the final `IconData` of recent Flutter versions
 - **`NColors.onRoles` / `NColors.strongRoles`**: a brand picks the colour set on a solid role and the shade of a role used as text; solid fills follow the role's colour instead of always taking shade 500 or 400
+- **`NColors.controlBorder`**: a brand can name the border of its form controls (`copyWith(controlBorder: ...)`)
 - **`NRadius`**: each step can be named for a scale that is not proportional to `base`; bottom sheet, dropdown menu, empty and error states follow the theme radius
 - **`NTypography.displayFontFamily`**: a second font for the display and headline styles
 - **`NButtonTheme.roundedFull`**: a brand turns the pill off for every button; `NButton.roundedFull` is now nullable and follows it when left out
