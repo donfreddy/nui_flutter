@@ -3,25 +3,27 @@ import 'package:flutter/material.dart';
 
 /// A primitive widget that wraps a scrollable widget and overlays gradient fade effects at edges.
 ///
-/// The [scrollController] MUST be the same controller passed to the inner
-/// scrollable (ListView, CustomScrollView, etc.) so the listener can track
-/// the scroll offset without resetting it on rebuild.
+/// The fades follow the scroll notifications of the vertical scrollables
+/// below it, so no controller is needed, and a [NestedScrollView] works:
+/// the bottom fade stays while its header or its inner list still has
+/// content below, and goes once the end is reached. With several lists at
+/// the same depth (the pages of a TabBarView), the one that last moved
+/// counts.
 ///
 /// Example:
 /// ```dart
-/// final _ctrl = ScrollController();
-///
-/// TScrollFade(
-///   scrollController: _ctrl,
-///   child: ListView(controller: _ctrl, ...),
+/// NScrollFade(
+///   fadeTop: false,
+///   child: ListView(...),
 /// )
 /// ```
 class NScrollFade extends StatefulWidget {
-  /// The scrollable widget. Its controller must match [scrollController].
+  /// The scrollable widget.
   final Widget child;
 
-  /// Controller shared with the inner scrollable.
-  final ScrollController scrollController;
+  /// Optional controller of the inner scrollable, also listened to. Not
+  /// needed: the scroll notifications of [child] drive the fades.
+  final ScrollController? scrollController;
 
   /// Show the top fade when scrolled down.
   final bool fadeTop;
@@ -41,7 +43,7 @@ class NScrollFade extends StatefulWidget {
   const NScrollFade({
     super.key,
     required this.child,
-    required this.scrollController,
+    this.scrollController,
     this.fadeTop = true,
     this.fadeBottom = true,
     this.fadeHeight = 40,
@@ -63,32 +65,62 @@ class _NScrollFadeState extends State<NScrollFade> {
   @override
   void initState() {
     super.initState();
-    widget.scrollController.addListener(_onScroll);
+    widget.scrollController?.addListener(_onScroll);
   }
 
   @override
   void didUpdateWidget(NScrollFade oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.scrollController != widget.scrollController) {
-      oldWidget.scrollController.removeListener(_onScroll);
-      widget.scrollController.addListener(_onScroll);
+      oldWidget.scrollController?.removeListener(_onScroll);
+      widget.scrollController?.addListener(_onScroll);
     }
   }
 
   @override
   void dispose() {
-    widget.scrollController.removeListener(_onScroll);
+    widget.scrollController?.removeListener(_onScroll);
     super.dispose();
   }
 
-  void _onScroll() {
-    if (!widget.scrollController.hasClients) return;
-    final offset = widget.scrollController.offset;
-    final maxScroll = widget.scrollController.position.maxScrollExtent;
+  /// The latest metrics of the vertical scrollables below, by depth: in a
+  /// [NestedScrollView] the header (outer) and the inner list each count.
+  final Map<int, ScrollMetrics> _byDepth = {};
 
-    final showTop = widget.fadeTop && offset > widget.threshold;
+  /// The controller's own scrollable, kept apart from the notified ones.
+  static const int _controllerSlot = -1;
+
+  void _onScroll() {
+    final controller = widget.scrollController;
+    if (controller == null || !controller.hasClients) return;
+    _update(_controllerSlot, controller.position);
+  }
+
+  /// A horizontal scrollable (tabs, chips) does not move the fades.
+  bool _onNotification(Notification notification) {
+    final (depth, metrics) = switch (notification) {
+      ScrollNotification(:final depth, :final metrics) => (depth, metrics),
+      ScrollMetricsNotification(:final depth, :final metrics) => (
+          depth,
+          metrics,
+        ),
+      _ => (0, null),
+    };
+    if (metrics != null && metrics.axis == Axis.vertical) {
+      _update(depth, metrics);
+    }
+    return false;
+  }
+
+  /// More to see above or below in any of the scrollables shows the fade.
+  void _update(int depth, ScrollMetrics metrics) {
+    if (!metrics.hasContentDimensions || !metrics.hasPixels) return;
+    _byDepth[depth] = metrics.copyWith();
+    final all = _byDepth.values;
+    final showTop =
+        widget.fadeTop && all.any((m) => m.extentBefore > widget.threshold);
     final showBottom =
-        widget.fadeBottom && offset < (maxScroll - widget.threshold);
+        widget.fadeBottom && all.any((m) => m.extentAfter > widget.threshold);
 
     if (showTop != _showTopFade || showBottom != _showBottomFade) {
       setState(() {
@@ -105,7 +137,13 @@ class _NScrollFadeState extends State<NScrollFade> {
     return Stack(
       fit: StackFit.expand,
       children: [
-        widget.child,
+        NotificationListener<ScrollMetricsNotification>(
+          onNotification: _onNotification,
+          child: NotificationListener<ScrollNotification>(
+            onNotification: _onNotification,
+            child: widget.child,
+          ),
+        ),
 
         // ── Top fade ────────────────────────────────────────────────────────
         // An `AnimatedContainer` lerps the gradient's own alpha in place,
