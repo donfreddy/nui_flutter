@@ -606,8 +606,9 @@ class _NInputState extends State<NInput> with SingleTickerProviderStateMixin {
             ),
             decoration: InputDecoration(
               hintText: widget.placeholder,
+              // Not `textDimmed`: it reads at 2.6:1 on a light background.
               hintStyle: TextStyle(
-                  fontSize: fontSize, color: context.nui.colors.textDimmed),
+                  fontSize: fontSize, color: context.nui.colors.textMuted),
               prefixIcon: leadingWidget != null
                   ? Padding(
                       padding: const EdgeInsets.only(left: 12, right: 8),

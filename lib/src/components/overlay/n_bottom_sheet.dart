@@ -195,6 +195,10 @@ class NBottomSheet extends StatelessWidget {
                         icon: NIcons.x,
                         variant: NVariant.ghost,
                         size: NIconButtonSize.sm,
+                        // A 44 dp target around the 16 dp cross.
+                        padding: const EdgeInsets.all(14),
+                        tooltip: MaterialLocalizations.of(context)
+                            .closeButtonTooltip,
                         onPressed: () => Navigator.of(context).pop(),
                       )
                   ],

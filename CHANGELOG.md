@@ -9,6 +9,10 @@
 - **`NTypography.displayFontFamily`**: a second font for the display and headline styles
 - **`NButtonTheme.roundedFull`**: a brand turns the pill off for every button; `NButton.roundedFull` is now nullable and follows it when left out
 - Body text no longer keeps Material's letter spacing
+- **`NDialog`**: the actions stack when they do not fit side by side, and a long text scrolls, on small screens and with large text
+- **`NBottomSheet`**: the cross has a name for screen readers and a 44 dp target
+- **`NInput`**: the placeholder takes `textMuted`, readable where `textDimmed` was at 2.6:1
+- **`NChip`**: a selected solid chip no longer has an outline in the colour of its text
 
 ## 0.1.0 — 2026-06-17
 
