@@ -136,7 +136,9 @@ class NBottomSheet extends StatelessWidget {
       padding: EdgeInsets.only(bottom: bottomPad),
       child: Material(
         color: context.nui.colors.bgElevated,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(context.nui.radius.xl),
+        ),
         clipBehavior: Clip.antiAlias,
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -193,6 +195,10 @@ class NBottomSheet extends StatelessWidget {
                         icon: NIcons.x,
                         variant: NVariant.ghost,
                         size: NIconButtonSize.sm,
+                        // A 44 dp target around the 16 dp cross.
+                        padding: const EdgeInsets.all(14),
+                        tooltip: MaterialLocalizations.of(context)
+                            .closeButtonTooltip,
                         onPressed: () => Navigator.of(context).pop(),
                       )
                   ],

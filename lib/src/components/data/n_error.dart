@@ -217,7 +217,7 @@ class _ClearButtonState extends State<_ClearButton> {
           decoration: BoxDecoration(
             color:
                 _hovered ? widget.color.withValues(alpha: 0.88) : widget.color,
-            borderRadius: BorderRadius.circular(8.0),
+            borderRadius: context.nui.radius.radiusMd,
             boxShadow: [
               BoxShadow(
                 color: widget.color.withValues(alpha: 0.25),

@@ -92,7 +92,13 @@ class NChip extends StatelessWidget {
             color: resolved.background,
             borderRadius: context.nui.radius.radiusFull,
             border: Border.all(
-                color: resolved.border ?? resolved.foreground, width: 1),
+                // A solid chip has no outline of its own: one in the colour
+                // of its text would frame it in black.
+                color: resolved.border ??
+                    (variant == NVariant.solid
+                        ? resolved.background ?? Colors.transparent
+                        : resolved.foreground),
+                width: 1),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,

@@ -131,7 +131,11 @@ class NDialog extends StatelessWidget {
           );
 
     final sections = <Widget>[
-      if (hasHeader) _buildHeader(context),
+      // With no body to scroll, a long text scrolls by itself.
+      if (hasHeader)
+        body == null
+            ? Flexible(child: SingleChildScrollView(child: _buildHeader(context)))
+            : _buildHeader(context),
       if (body != null) (expandBody ? Expanded(child: body) : Flexible(child: body)),
       if (actions != null && actions!.isNotEmpty) _buildFooter(context),
     ];
@@ -207,15 +211,14 @@ class NDialog extends StatelessWidget {
   Widget _buildFooter(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.end,
-        children: [
-          for (var i = 0; i < actions!.length; i++)
-            Padding(
-              padding: EdgeInsets.only(left: i == 0 ? 0 : 8),
-              child: actions![i],
-            ),
-        ],
+      // Side by side while they fit, stacked otherwise: a small screen or a
+      // large text size must not push a button out of the dialog.
+      child: OverflowBar(
+        alignment: MainAxisAlignment.end,
+        overflowAlignment: OverflowBarAlignment.end,
+        spacing: 8,
+        overflowSpacing: 8,
+        children: actions!,
       ),
     );
   }

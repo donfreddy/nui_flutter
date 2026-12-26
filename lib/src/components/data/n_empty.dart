@@ -185,7 +185,7 @@ class NEmpty extends StatelessWidget {
       decoration: BoxDecoration(
         color: _getBgColor(context),
         border: _getBorder(context),
-        borderRadius: BorderRadius.circular(12.0),
+        borderRadius: context.nui.radius.radiusLg,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,

@@ -31,14 +31,14 @@ ColorScheme buildColorScheme(NColors colors, Brightness brightness) {
       brightness == Brightness.light ? ColorScheme.light : ColorScheme.dark;
   return factory(
     primary: colors.primary,
-    onPrimary: _readableOn(colors.primary),
+    onPrimary: colors.onRoles[NColorRole.primary] ?? _readableOn(colors.primary),
     secondary: colors.secondary,
-    onSecondary: _readableOn(colors.secondary),
+    onSecondary: colors.onRoles[NColorRole.secondary] ?? _readableOn(colors.secondary),
     tertiary: colors.info,
     surface: brightness == Brightness.light ? colors.bg : colors.bgElevated,
     onSurface: colors.text,
     error: colors.error,
-    onError: _readableOn(colors.error),
+    onError: colors.onRoles[NColorRole.error] ?? _readableOn(colors.error),
     surfaceContainerHighest: colors.bgMuted,
   );
 }
@@ -56,7 +56,7 @@ TextTheme buildTextTheme(NColors colors, Brightness brightness,
           : ThemeData.dark().textTheme);
   final color = colors.text;
 
-  return base
+  final scaled = base
       .copyWith(
         displayLarge: base.displayLarge?.copyWith(
           fontWeight: FontWeight.w800,
@@ -110,21 +110,25 @@ TextTheme buildTextTheme(NColors colors, Brightness brightness,
           fontWeight: FontWeight.w600,
           fontSize: (16 * textScale),
           height: 1.4,
+          letterSpacing: 0,
         ),
         bodyLarge: base.bodyLarge?.copyWith(
           fontWeight: FontWeight.w400,
           fontSize: (16 * textScale),
           height: 1.5,
+          letterSpacing: 0,
         ),
         bodyMedium: base.bodyMedium?.copyWith(
           fontWeight: FontWeight.w400,
           fontSize: (14 * textScale),
           height: 1.5,
+          letterSpacing: 0,
         ),
         bodySmall: base.bodySmall?.copyWith(
           fontWeight: FontWeight.w400,
           fontSize: (12 * textScale),
           height: 1.5,
+          letterSpacing: 0,
         ),
         labelLarge: base.labelLarge?.copyWith(
           fontWeight: FontWeight.w600,
@@ -149,4 +153,15 @@ TextTheme buildTextTheme(NColors colors, Brightness brightness,
         bodyColor: color,
         displayColor: color,
       );
+
+  final display = typography?.displayFontFamily;
+  if (display == null) return scaled;
+  return scaled.copyWith(
+    displayLarge: scaled.displayLarge?.copyWith(fontFamily: display),
+    displayMedium: scaled.displayMedium?.copyWith(fontFamily: display),
+    displaySmall: scaled.displaySmall?.copyWith(fontFamily: display),
+    headlineLarge: scaled.headlineLarge?.copyWith(fontFamily: display),
+    headlineMedium: scaled.headlineMedium?.copyWith(fontFamily: display),
+    headlineSmall: scaled.headlineSmall?.copyWith(fontFamily: display),
+  );
 }

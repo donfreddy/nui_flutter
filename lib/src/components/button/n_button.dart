@@ -48,7 +48,7 @@ class NButton extends StatefulWidget {
   final bool block;
   final BorderRadius? borderRadius;
   final EdgeInsetsGeometry? padding;
-  final bool roundedFull;
+  final bool? roundedFull;
 
   const NButton({
     super.key,
@@ -65,7 +65,7 @@ class NButton extends StatefulWidget {
     this.block = false,
     this.borderRadius,
     this.padding,
-    this.roundedFull = true,
+    this.roundedFull,
   }) : assert(label != null || child != null,
             'Either label or child must be provided');
 
@@ -80,7 +80,7 @@ class NButton extends StatefulWidget {
     Widget? trailing,
     bool loading = false,
     bool block = false,
-    bool roundedFull = true,
+    bool? roundedFull,
   }) : this(
           key: key,
           label: label,
@@ -189,7 +189,7 @@ class _NButtonState extends State<NButton> with TickerProviderStateMixin {
     final buttonPadding = widget.padding ?? _getPadding();
     final fontSize = _getFontSize();
     final iconSize = _getIconSize();
-    final defaultBorderRadius = widget.roundedFull
+    final defaultBorderRadius = (widget.roundedFull ?? theme.roundedFull)
         ? BorderRadius.circular(999)
         : (widget.borderRadius ?? BorderRadius.circular(theme.radius));
     final resolved = NVariantResolver.resolve(

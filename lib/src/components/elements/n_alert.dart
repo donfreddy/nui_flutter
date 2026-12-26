@@ -170,7 +170,7 @@ class NAlert extends StatelessWidget {
       case NColorRole.error:
         return NIcons.xCircle;
       case NColorRole.primary:
-        return NIcons.byName('lightbulb');
+        return NIcons.lightbulb;
       case NColorRole.secondary:
         return NIcons.star;
       case NColorRole.neutral:
