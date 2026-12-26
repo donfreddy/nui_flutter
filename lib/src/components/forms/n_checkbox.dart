@@ -78,7 +78,10 @@ class NCheckbox extends StatelessWidget {
     final activeColor = context.nui.colors.role(color);
     final isActive = onChanged != null && !disabled;
 
+    // Opaque: a tap anywhere on the row ticks it, the blank after a short
+    // label included, as a radio item does.
     return GestureDetector(
+      behavior: HitTestBehavior.opaque,
       onTap: isActive
           ? () {
               if (value == null) {

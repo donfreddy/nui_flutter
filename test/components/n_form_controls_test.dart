@@ -76,4 +76,62 @@ void main() {
       NColors.dark().controlBorder,
     );
   });
+
+  // A tap on the blank part of the row, far from the box and the text.
+  Future<void> tapBlankEnd(WidgetTester tester, Finder row) =>
+      tester.tapAt(tester.getRect(row).centerRight - const Offset(8, 0));
+
+  testWidgets('a tap on the blank end of a checkbox row ticks it', (
+    tester,
+  ) async {
+    bool? value = false;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: NTheme.lightTheme(),
+        home: Scaffold(
+          body: SizedBox(
+            width: 400,
+            child: StatefulBuilder(
+              builder: (context, setState) => NCheckbox(
+                key: const Key('box'),
+                value: value,
+                label: 'Bob',
+                onChanged: (v) => setState(() => value = v),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tapBlankEnd(tester, find.byKey(const Key('box')));
+    await tester.pump();
+    expect(value, isTrue);
+  });
+
+  testWidgets('a tap on the blank end of a toggle label switches it', (
+    tester,
+  ) async {
+    var value = false;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: NTheme.lightTheme(),
+        home: Scaffold(
+          body: SizedBox(
+            width: 400,
+            child: StatefulBuilder(
+              builder: (context, setState) => NToggle(
+                key: const Key('toggle'),
+                value: value,
+                label: 'Push',
+                onChanged: (v) => setState(() => value = v),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tapBlankEnd(tester, find.byKey(const Key('toggle')));
+    await tester.pump();
+    expect(value, isTrue);
+  });
 }
